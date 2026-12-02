@@ -5,7 +5,7 @@ use image::RgbaImage;
 
 use rgrim::capture::{capture_primary_monitor, capture_settled_monitor};
 use rgrim::editor::{EditorOutcome, ToolPalette, crop_image, run_editor};
-use rgrim::export::{generate_screenshot_filename, get_screenshot_directory};
+use rgrim::export::{copy_to_clipboard, generate_screenshot_filename, get_screenshot_directory};
 use rgrim::ui::run_sniper_overlay;
 
 const USAGE: &str = "\
@@ -115,9 +115,9 @@ fn trigger_instant_capture_flow(delay: Duration) -> Result<()> {
 
         let cropped = crop_image(&captured.image, &region);
 
-        let auto_save_msg = try_auto_save(&cropped);
+        let launch_msg = capture_launch_message(&cropped);
 
-        let (outcome, updated_palette) = run_editor(cropped, auto_save_msg, palette)?;
+        let (outcome, updated_palette) = run_editor(cropped, Some(launch_msg), palette)?;
         palette = updated_palette;
 
         match outcome {
@@ -148,6 +148,30 @@ fn try_auto_save(cropped: &RgbaImage) -> Option<String> {
         .ok()?;
 
     Some(format!("Screenshot saved to {}", full_path.display()))
+}
+
+/// Runs the best-effort side effects of a fresh capture and builds the
+/// editor's launch status from them.
+///
+/// Saving and clipboard copying both happen before the editor opens, so the
+/// screenshot is on disk and pasteable even if the user closes the editor
+/// without touching the toolbar. Failures never abort the capture.
+fn capture_launch_message(cropped: &RgbaImage) -> String {
+    let mut parts = Vec::new();
+
+    if let Some(saved) = try_auto_save(cropped) {
+        parts.push(saved);
+    }
+
+    match copy_to_clipboard(cropped) {
+        Ok(()) => parts.push("Copied to clipboard".to_owned()),
+        Err(e) => {
+            eprintln!("Auto-copy to clipboard failed: {e}");
+            parts.push(format!("Clipboard copy failed: {e}"));
+        }
+    }
+
+    parts.join(" · ")
 }
 
 #[cfg(test)]

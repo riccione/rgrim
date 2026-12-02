@@ -64,12 +64,12 @@ struct EditorExit {
 }
 
 /// Runs the main editor window with toolbar and central canvas.
-/// `auto_save_msg` is shown in the status bar on launch if set.
+/// `launch_msg` is shown in the status bar on launch if set.
 /// `palette` carries the user's tool colors in and the possibly
 /// updated palette back out, so choices survive "New" re-captures.
 pub fn run_editor(
     image: RgbaImage,
-    auto_save_msg: Option<String>,
+    launch_msg: Option<String>,
     palette: ToolPalette,
 ) -> Result<(EditorOutcome, ToolPalette)> {
     let native_options = eframe::NativeOptions {
@@ -91,7 +91,7 @@ pub fn run_editor(
             Ok(Box::new(EditorApp::new(
                 &cc.egui_ctx,
                 image,
-                auto_save_msg,
+                launch_msg,
                 palette,
                 exit_clone,
             )))

@@ -19,7 +19,8 @@ Designed for Linux (X11 and Wayland), macOS, and Windows.
 - **Flexible screen capture:** Capture the entire screen or select a rectangular region.
 - **Built-in annotation:** Draw freehand or highlight important areas directly on your screenshots.
 - **Custom colors:** Choose colors independently for the pen and highlighter.
-- **Clipboard integration:** Copy your annotated screenshots directly to the system clipboard.
+- **Automatic clipboard copy:** Every capture is copied to the clipboard right after selection, ready to paste.
+- **Clipboard integration:** Use the editor's Copy button to re-copy the image after adding annotations.
 - **Automatic file saving:** Save screenshots to your preferred directory.
 - **Delayed capture:** Schedule screenshots with a 3- or 5-second countdown.
 - **Desktop notifications:** Get notified when a screenshot is successfully saved.
@@ -163,7 +164,7 @@ Once selection captures finish, the sketch engine launches with a dedicated tool
 | **Highlighter Button** | Semi-transparent highlight channel ($24\text{px}$ profile) |
 | **Color Swatch** | Click the swatch beside Pen or Highlighter to pick that tool's color; the highlighter keeps its fixed translucency and choices persist across New captures |
 | **Clear Button** | Completely flushes all vector stroke markers from active viewport |
-| **Copy Button** | Encapsulates visual matrix directly to system clipboards |
+| **Copy Button** | Copies the current image, including annotations, to the system clipboard (the unannotated capture is already copied automatically) |
 | **Save Button** | Writes the customized composite out to targeted disk files |
 | `Escape` | Terminate session immediately without writing any files |
 
