@@ -6,6 +6,8 @@ use image::imageops;
 
 use anyhow::{Context, Result};
 
+use crate::export::copy_to_clipboard;
+
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -14,7 +16,7 @@ mod export;
 mod types;
 
 use self::draw::bake_strokes;
-use self::export::{copy_to_clipboard, save_to_file};
+use self::export::save_to_file;
 use self::types::{DrawTool, Stroke};
 
 pub use self::types::ToolPalette;

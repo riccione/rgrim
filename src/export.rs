@@ -1,9 +1,13 @@
-//! Screenshot destination and filename resolution.
+//! Screenshot destination, filename resolution, and clipboard export.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 
+use anyhow::{Context, Result, anyhow};
 use chrono::Local;
+use image::{ImageEncoder, RgbaImage};
 
 static SCREENSHOT_DIR: OnceLock<PathBuf> = OnceLock::new();
 
@@ -41,6 +45,68 @@ pub fn get_screenshot_directory() -> &'static Path {
 pub fn generate_screenshot_filename() -> String {
     let now = Local::now();
     now.format("screenshot_%Y-%m-%d_%H-%M-%S.png").to_string()
+}
+
+/// Copies `image` to the system clipboard.
+///
+/// `arboard` is tried first; if it cannot take the pixels, the image is
+/// encoded as PNG and piped to `wl-copy`, which covers pure Wayland
+/// compositors where `arboard` has no working backend.
+pub fn copy_to_clipboard(image: &RgbaImage) -> Result<()> {
+    let w = image.width() as usize;
+    let h = image.height() as usize;
+
+    // arboard borrows the pixels (encodes to PNG internally); a `to_vec()`
+    // here would be a full-frame copy that every backend then ignores.
+    let img_data = arboard::ImageData {
+        width: w,
+        height: h,
+        bytes: std::borrow::Cow::Borrowed(image.as_raw()),
+    };
+
+    let clipboard = arboard::Clipboard::new();
+    if let Ok(mut cb) = clipboard
+        && cb.set_image(img_data).is_ok()
+    {
+        return Ok(());
+    }
+
+    let mut png_bytes: Vec<u8> = Vec::new();
+    let mut cursor = std::io::Cursor::new(&mut png_bytes);
+    image::codecs::png::PngEncoder::new(&mut cursor)
+        .write_image(
+            image.as_raw(),
+            w as u32,
+            h as u32,
+            image::ExtendedColorType::Rgba8,
+        )
+        .context("Failed to encode clipboard buffer to PNG")?;
+
+    let mut child = Command::new("wl-copy")
+        .arg("--type")
+        .arg("image/png")
+        .stdin(Stdio::piped())
+        .spawn()
+        .context(
+            "Both arboard and 'wl-copy' failed. \
+             If on a pure Wayland compositor, ensure 'wl-clipboard' is installed",
+        )?;
+
+    if let Some(mut stdin) = child.stdin.take()
+        && let Err(error) = stdin.write_all(&png_bytes)
+    {
+        drop(stdin);
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(error).context("Failed to send PNG to 'wl-copy'");
+    }
+
+    let wl_status = child.wait()?;
+    if !wl_status.success() {
+        return Err(anyhow!("wl-copy exited with an error status code"));
+    }
+
+    Ok(())
 }
 
 #[cfg(test)]
