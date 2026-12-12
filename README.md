@@ -243,7 +243,7 @@ To avoid heavy third-party automation tools, you can leverage Apple's native env
 ## Dependencies
 
 - **capture**: `xcap`, `image`, `anyhow`
-- **ui / editor**: `eframe` (egui 0.37), `image`
+- **ui / editor**: `eframe` (egui 0.38), `image`
 - **export**: `chrono`, `dirs`
 - **clipboard**: `arboard`, `wl-copy` (optional Wayland fallback)
 
