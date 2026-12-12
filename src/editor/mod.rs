@@ -322,7 +322,7 @@ impl eframe::App for EditorApp {
             .frame(egui::Frame::new().fill(egui::Color32::from_rgb(20, 20, 22)))
             .show(ui, |ui| {
                 let available = ui.available_size();
-                let img_size = self.texture.size_vec2();
+                let img_size = self.texture.resolution_vec2();
                 if !(img_size.x > 0.0 && img_size.y > 0.0 && available.x > 0.0 && available.y > 0.0)
                 {
                     return;
