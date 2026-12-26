@@ -45,4 +45,4 @@ chrono = "0.4"
 dirs = "7.0"
 eframe = "0.38"
 image = { version = "0.25", default-features = false, features = ["png"] }
-xcap = "0.10"
+xcap = "0.11"
